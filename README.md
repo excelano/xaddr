@@ -1,6 +1,6 @@
-# xaddr — spreadsheet-style addressing for tabular data
+# xaddr: spreadsheet-style addressing for tabular data
 
-xaddr is the grammar behind `A:C`, `[first]:[last]`, `C5`, `3:$`, and `D,B,B` — the vocabulary people already use to say *which part of this table*. It parses that vocabulary and resolves it against any table you can describe, and it does nothing else. No file reading, no reshaping, no evaluation, and no dependencies.
+xaddr is the grammar behind `A:C`, `[first]:[last]`, `C5`, `3:$`, and `D,B,B`, the vocabulary people already use to say *which part of this table*. It parses that vocabulary and resolves it against any table you can describe, and it does nothing else. No file reading, no reshaping, no evaluation, and no dependencies.
 
 **Project page:** [https://excelano.com/xaddr/](https://excelano.com/xaddr/)
 
@@ -23,21 +23,21 @@ cargo add xaddr
 
 ## Why
 
-Anything that shows a person a table eventually has to let them say which part they mean, and the vocabulary for that was settled by VisiCalc in 1979. The problem is not designing it — it is that every tool implements it again, and copies agree on `A:C` while disagreeing at every edge, with nothing in common to warn from. A dialect that lives in several places is several dialects wearing one name.
+Anything that shows a person a table eventually has to let them say which part they mean, and the vocabulary for that was settled by VisiCalc in 1979. The problem is not designing it. It is that every tool implements it again, and copies agree on `A:C` while disagreeing at every edge, with nothing in common to warn from. A dialect that lives in several places is several dialects wearing one name.
 
 ## The grammar
 
-An address is a comma-separated list. Order is preserved and duplicates are kept, because whether repetition means anything depends on the verb consuming it — gathering the same column twice is a mistake, joining it twice is not.
+An address is a comma-separated list. Order is preserved and duplicates are kept, because whether repetition means anything depends on the verb consuming it: gathering the same column twice is a mistake, joining it twice is not.
 
 | Form | Means |
 |---|---|
 | `C`, `AF` | a whole column, by letter, case-insensitive |
-| `[first name]` | a whole column, by header name — exact, and `]]` is a literal `]` |
+| `[first name]` | a whole column, by header name (exact), and `]]` is a literal `]` |
 | `5` | a whole row, numbered from 1 as written |
 | `$` | the last row |
 | `C5`, `[price]12` | one cell |
 | `A:C`, `[a]:[b]` | an inclusive range, written in either direction |
-| `A:`, `:C` | open-ended — runs to the edge of the table |
+| `A:`, `:C` | open-ended, running to the edge of the table |
 | `B,D:F,B` | a list, in the order written |
 
 Predicates are deliberately absent. Regular-expression selection, comparisons, and set algebra over cells all need an evaluator and a pattern engine, so they belong to the tool that has them, operating on the cells xaddr hands back. The line is that xaddr says *where*, and never *which ones match*.
@@ -46,7 +46,7 @@ Predicates are deliberately absent. Regular-expression selection, comparisons, a
 
 Parsing takes no table. `parse` reports a syntax error with a byte span into the input, which is what an editor needs to underline the offending character while someone is still typing rather than waiting for them to finish. Resolution is a second call, against anything implementing `Grid`, and reports a lookup error when an address is well-formed but names nothing in this particular table. A caller with two error paths can route them differently; a caller with one can ignore the distinction.
 
-A parser embedding addresses in a larger language has a third need, since an address there has no delimiter — `A:C s/x/y/` is an address followed by a command, and what ends the address is the grammar itself. Slicing it out before parsing would mean re-implementing the thing being delegated, so `parse_prefix` reads one address off the front and reports how many bytes it consumed. Commas are left alone, for a host language that has its own list or union syntax.
+A parser embedding addresses in a larger language has a third need, since an address there has no delimiter: `A:C s/x/y/` is an address followed by a command, and what ends the address is the grammar itself. Slicing it out before parsing would mean re-implementing the thing being delegated, so `parse_prefix` reads one address off the front and reports how many bytes it consumed. Commas are left alone, for a host language that has its own list or union syntax.
 
 `Grid` asks for how many rows, how many columns, the header if there is one, and optionally a different rule for matching names. A CLI buffer, a GTK list model, and a three-line test fixture can all implement it without reshaping themselves around it.
 
